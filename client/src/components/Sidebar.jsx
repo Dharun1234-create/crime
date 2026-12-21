@@ -11,7 +11,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 
 const Sidebar = () => {
-  const { logout, user } = useAuth();
+  const { logout, user, isDemo } = useAuth();
 
   const navItems = [
     { name: 'Dashboard', icon: <LayoutDashboard size={20} />, path: '/' },
@@ -52,7 +52,9 @@ const Sidebar = () => {
         <div className="bg-slate-800/50 p-4 rounded-xl mb-4">
           <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1">Logged in as</p>
           <p className="font-bold text-white truncate">{user?.name}</p>
-          <p className="text-xs text-blue-400 uppercase">{user?.role}</p>
+          <p className={`text-xs uppercase ${isDemo ? 'text-amber-400 font-bold' : 'text-blue-400'}`}>
+            {isDemo ? 'Demo Mode — View Only' : user?.role}
+          </p>
         </div>
         <button
           onClick={logout}

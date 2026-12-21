@@ -137,7 +137,8 @@ const FIRDetails = () => {
 
   if (!fir) return <Layout title="Error">Case not found</Layout>;
 
-  const isAssignedOfficer = currentUser?.id === (fir.assignedTo._id || fir.assignedTo);
+  const isDemo = currentUser?.role === 'demo';
+  const isAssignedOfficer = !isDemo && currentUser?.id === (fir.assignedTo._id || fir.assignedTo);
   const isAdmin = currentUser?.role === 'admin';
 
   return (
@@ -285,7 +286,9 @@ const FIRDetails = () => {
 
                 {!isAssignedOfficer && !isAdmin && (
                   <div className="p-4 bg-slate-900/50 border border-slate-800 rounded-xl text-slate-500 text-xs font-bold italic">
-                    Read-only access: Control limited to assigned officer.
+                    {isDemo
+                      ? 'Demo mode is view-only. Viewing, Smart Analysis, and PDF export are enabled.'
+                      : 'Read-only access: Control limited to assigned officer.'}
                   </div>
                 )}
               </div>

@@ -59,4 +59,18 @@ const authorize = (...roles) => {
   };
 };
 
-module.exports = { protect, authorize };
+/**
+ * Demo Mode Write Guard Middleware
+ * Blocks mutating/destructive actions for read-only demo accounts
+ */
+const blockDemo = (req, res, next) => {
+  if (req.user && req.user.role === 'demo') {
+    return res.status(403).json({
+      success: false,
+      message: 'Demo mode is view-only.'
+    });
+  }
+  next();
+};
+
+module.exports = { protect, authorize, blockDemo };

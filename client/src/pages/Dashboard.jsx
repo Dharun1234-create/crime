@@ -6,7 +6,7 @@ import OfficerDashboard from './OfficerDashboard';
 const DashboardSummary = () => {
   const { user } = useAuth();
 
-  if (user?.role === 'admin') {
+  if (user?.role === 'admin' || user?.role === 'demo') {
     return <AdminDashboard />;
   }
 

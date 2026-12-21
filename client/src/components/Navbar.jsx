@@ -1,13 +1,21 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Search, Bell, UserCircle } from 'lucide-react';
+import { Search, Bell, UserCircle, Eye } from 'lucide-react';
 
 const Navbar = ({ title }) => {
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
 
   return (
     <header className="h-20 bg-slate-900/50 backdrop-blur-md border-b border-slate-800 fixed top-0 right-0 left-64 z-10 px-8 flex items-center justify-between">
-      <h2 className="text-2xl font-bold text-white uppercase tracking-wide">{title}</h2>
+      <div className="flex items-center gap-4">
+        <h2 className="text-2xl font-bold text-white uppercase tracking-wide">{title}</h2>
+        {isDemo && (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/30">
+            <Eye size={13} />
+            Demo Mode — View Only
+          </span>
+        )}
+      </div>
       
       <div className="flex items-center gap-6">
         <div className="relative group">
@@ -26,7 +34,11 @@ const Navbar = ({ title }) => {
         
         <div className="flex items-center gap-3 pl-4 border-l border-slate-800">
           <div className="text-right">
-            <p className="text-xs text-slate-500 font-bold uppercase tracking-tighter">Officer ID: #POL-{user?.id.substring(user.id.length - 4)}</p>
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-tighter">
+              {isDemo
+                ? 'Demo Visitor'
+                : `Officer ID: #POL-${user?.id ? user.id.substring(user.id.length - 4) : '----'}`}
+            </p>
           </div>
           <UserCircle size={32} className="text-slate-400" />
         </div>

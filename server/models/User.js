@@ -26,7 +26,7 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['admin', 'inspector'],
+    enum: ['admin', 'inspector', 'demo'],
     default: 'inspector'
   },
   assignedDistrict: {

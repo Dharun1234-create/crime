@@ -71,6 +71,47 @@ exports.login = async (req, res) => {
 };
 
 /**
+ * POST /api/auth/demo-login
+ * Issue a JWT for the read-only demo account (no password exposed to client)
+ */
+exports.demoLogin = async (req, res) => {
+  try {
+    const demoEmail = (process.env.DEMO_EMAIL || 'demo@smartcrms.in').trim().toLowerCase();
+
+    // Require role: 'demo' so this endpoint can never issue a token for an admin/inspector
+    const user = await User.findOne({ email: demoEmail, role: 'demo' });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'Demo account is not configured yet. Please run createDemoUser.js on the server.'
+      });
+    }
+
+    const token = generateToken(user._id);
+
+    res.status(200).json({
+      success: true,
+      message: 'Demo login successful',
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        assignedDistrict: user.assignedDistrict
+      }
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: error.message
+    });
+  }
+};
+
+/**
  * GET /api/auth/me
  * Get current logged-in user details
  */
@@ -102,7 +143,9 @@ exports.getMe = async (req, res) => {
  */
 exports.getUsers = async (req, res) => {
   try {
-    const users = await User.find().select('name email role');
+    // Avoid exposing real officer emails to public demo visitors
+    const projection = req.user.role === 'demo' ? 'name role' : 'name email role';
+    const users = await User.find().select(projection);
     res.status(200).json({
       success: true,
       users

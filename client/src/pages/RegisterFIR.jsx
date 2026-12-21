@@ -8,7 +8,7 @@ import html2pdf from 'html2pdf.js';
 import FIRDocument from '../components/FIRDocument';
 
 const RegisterFIR = () => {
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -97,6 +97,10 @@ const RegisterFIR = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isDemo) {
+      setError('Demo mode is view-only.');
+      return;
+    }
     setLoading(true);
     setError('');
 
@@ -313,6 +317,12 @@ const RegisterFIR = () => {
             </div>
           </div>
 
+          {isDemo && (
+            <div className="mx-8 mt-6 bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl text-amber-300 text-sm font-medium">
+              Demo Mode — View Only: You can preview the FIR registration form, but submitting new records is disabled.
+            </div>
+          )}
+
           {error && (
             <div className="mx-8 mt-6 bg-red-500/10 border border-red-500/20 p-4 rounded-xl text-red-400 text-sm">
               {error}
@@ -441,10 +451,14 @@ const RegisterFIR = () => {
               </button>
               <button
                 type="submit"
-                disabled={loading}
-                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2 disabled:opacity-50"
+                disabled={loading || isDemo}
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'Processing...' : 'Complete Registration & Trigger Analysis'}
+                {isDemo
+                  ? 'Demo Mode — Submitting Disabled'
+                  : loading
+                    ? 'Processing...'
+                    : 'Complete Registration & Trigger Analysis'}
               </button>
             </div>
           </form>

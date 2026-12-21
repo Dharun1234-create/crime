@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { ShieldAlert, ArrowRight, Mail, Lock, Loader2 } from 'lucide-react';
+import { ShieldAlert, ArrowRight, Mail, Lock, Loader2, Eye } from 'lucide-react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
   
-  const { login, user } = useAuth();
+  const { login, demoLogin, user } = useAuth();
   const navigate = useNavigate();
 
   if (user) {
@@ -28,6 +29,19 @@ const Login = () => {
       setError(result.message);
     }
     setIsSubmitting(false);
+  };
+
+  const handleDemoLogin = async () => {
+    setIsDemoLoading(true);
+    setError('');
+
+    const result = await demoLogin();
+    if (result.success) {
+      navigate('/');
+    } else {
+      setError(result.message);
+    }
+    setIsDemoLoading(false);
   };
 
   return (
@@ -110,8 +124,8 @@ const Login = () => {
 
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl mt-4 transition-all duration-300 shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2 group"
+              disabled={isSubmitting || isDemoLoading}
+              className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-4 rounded-xl mt-4 transition-all duration-300 shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2 group"
             >
               {isSubmitting ? (
                 <Loader2 className="animate-spin" size={20} />
@@ -124,7 +138,32 @@ const Login = () => {
             </button>
           </form>
 
-          <div className="mt-8 pt-8 border-t border-slate-800/50 text-center">
+          <div className="mt-6 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-800"></div>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Or</span>
+            <div className="h-px flex-1 bg-slate-800"></div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleDemoLogin}
+            disabled={isSubmitting || isDemoLoading}
+            className="w-full mt-5 bg-slate-900/80 hover:bg-slate-800 border border-blue-500/30 hover:border-blue-400/60 disabled:opacity-60 text-blue-300 font-bold py-3.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
+          >
+            {isDemoLoading ? (
+              <Loader2 className="animate-spin" size={18} />
+            ) : (
+              <>
+                <Eye size={18} />
+                Explore Live Demo
+              </>
+            )}
+          </button>
+          <p className="text-center text-slate-500 text-xs mt-2.5">
+            Instant read-only preview — no account required
+          </p>
+
+          <div className="mt-6 pt-6 border-t border-slate-800/50 text-center">
             <p className="text-slate-600 text-xs uppercase tracking-widest font-bold">
               Secure Terminal Access Only
             </p>
